@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Петровский филиал СГТУ — Расписание</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #f5f8fc;
+    --text: #1a2332;
+    --muted: #5a6a80;
+    --primary: #14365c;
+    --primary-2: #1e4d7b;
+    --accent: #d48806;
+    --accent-2: #f0a500;
+    --border: #dfe6ee;
+    --danger: #c0392b;
+    --success: #1e8e5a;
+    --lecture: #1e4d7b;
+    --practice: #1e8e5a;
+    --lab: #8e44ad;
+    --highlight-now: #f0a500;
+    --highlight-next: #5a9bd4;
+    --shadow: 0 2px 8px rgba(15, 43, 70, 0.06);
+    --radius: 14px;
+  }
+  body.dark {
+    color-scheme: dark;
+    --bg: #0d1420;
+    --surface: #162030;
+    --surface-2: #1d2a3e;
+    --text: #e7edf5;
+    --muted: #94a3b8;
+    --primary: #7ab3e8;
+    --primary-2: #5a9bd4;
+    --accent: #f0a500;
+    --accent-2: #ffc107;
+    --border: #2a384e;
+    --lecture: #7ab3e8;
+    --practice: #5fd39b;
+    --lab: #c084fc;
+    --highlight-now: #ffc107;
+    --highlight-next: #7ab3e8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.55; min-height: 100vh;
+    transition: background .25s, color .25s;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .flake {
+    position: absolute; top: -14px; color: #fff; user-select: none;
+    animation: fall linear infinite; pointer-events: none;
+  }
+  body.dark .flake { color: #7ab3e8; opacity: .45; }
+  @keyframes fall { to { transform: translateY(106vh) rotate(360deg); } }
+
+  .topbar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff; position: relative; z-index: 2;
+    border-bottom: 3px solid var(--accent-2);
+  }
+  .topbar .container {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 12px 20px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; }
+  .logo-wrap {
+    background: #fff; border-radius: 10px; padding: 6px 10px;
+    display: grid; place-items: center; position: relative; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    transition: transform .25s;
+  }
+  .logo-wrap:hover { transform: scale(1.03); }
+  .logo-wrap::after {
+    content: ''; position: absolute; top: 0; left: -80%;
+    width: 50%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,.7), transparent);
+    transform: skewX(-20deg);
+    animation: shine 5s infinite;
+  }
+  @keyframes shine {
+    0%, 70% { left: -80%; }
+    100% { left: 130%; }
+  }
+  .sgtu-svg { width: 118px; height: 54px; display: block; }
+  .brand-title { font-size: 1.12rem; font-weight: 700; }
+  .brand-sub { font-size: .78rem; opacity: .85; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: .84rem;
+    transition: .2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.25); transform: translateY(-1px); }
+
+  .nav-wrap {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow);
+  }
+  .nav-wrap .container {
+    display: flex; align-items: center; gap: 6px; padding: 10px 20px; flex-wrap: wrap;
+  }
+  .nav-link {
+    text-decoration: none; color: var(--text); padding: 7px 13px;
+    border-radius: 9px; font-weight: 600; font-size: .88rem; transition: .2s;
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--primary-2); }
+  .search-box {
+    margin-left: auto; display: flex; align-items: center; gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 12px; min-width: 220px;
+  }
+  .search-box input {
+    border: none; background: transparent; color: var(--text);
+    outline: none; width: 100%; font-size: .88rem;
+  }
+
+  main { padding: 22px 0 70px; position: relative; z-index: 2; }
+
+  .section-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    animation: fadeUp .45s ease both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .section-card:nth-child(2) { animation-delay: .06s; }
+  .section-card:nth-child(3) { animation-delay: .12s; }
+  .section-card:nth-child(4) { animation-delay: .18s; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .section-head h2 {
+    font-size: 1.2rem; color: var(--primary); display: flex; align-items: center; gap: 8px;
+  }
+  .section-head h2::before {
+    content: ''; width: 5px; height: 20px; background: var(--accent-2);
+    border-radius: 3px; display: inline-block;
+  }
+
+  .controls-row {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin-bottom: 14px;
+  }
+  .group-select-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 10px;
+  }
+  .group-select-wrap label { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .group-select {
+    border: none; background: transparent; color: var(--text);
+    font-weight: 700; font-size: .92rem; outline: none; cursor: pointer;
+  }
+  select option { background: var(--surface); color: var(--text); }
+
+  .day-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-btn {
+    min-width: 38px;
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 700;
+    font-size: .82rem; cursor: pointer; transition: .2s; text-align: center;
+  }
+  .day-btn:hover { border-color: var(--primary-2); transform: translateY(-1px); }
+  .day-btn.active { background: var(--primary-2); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(30,77,123,.3); }
+  .day-btn.today-mark { position: relative; }
+  .day-btn.today-mark::after {
+    content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2);
+  }
+
+  .status-pill {
+    font-size: .78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px; transition: .3s;
+  }
+  .status-pill.live { color: #fff; background: var(--success); border-color: transparent; box-shadow: 0 0 12px rgba(30,142,90,.5); }
+  .status-pill.live::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: #fff; animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .35; transform: scale(.8);} }
+
+  .schedule-scroll { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  .schedule-grid {
+    width: 100%; border-collapse: collapse; min-width: 860px; font-size: .86rem;
+  }
+  .schedule-grid th, .schedule-grid td {
+    border: 1px solid var(--border); padding: 8px 9px; vertical-align: top;
+  }
+  .schedule-grid th {
+    background: var(--surface-2); color: var(--primary); font-size: .76rem;
+    text-transform: uppercase; letter-spacing: .4px; text-align: center; padding: 10px 6px;
+  }
+  .schedule-grid th.today-col { background: rgba(240,165,0,.14); color: var(--accent-2); }
+  .schedule-grid td.time-cell {
+    background: var(--surface-2); font-weight: 700; font-size: .78rem;
+    color: var(--muted); width: 92px; text-align: center; white-space: nowrap;
+  }
+  .pair-card {
+    border-left: 4px solid var(--lecture); padding-left: 8px; margin-bottom: 2px;
+    border-radius: 4px; transition: .25s;
+  }
+  .pair-card:hover { transform: translateX(2px); }
+  .pair-card.practice { border-left-color: var(--practice); }
+  .pair-card.lab { border-left-color: var(--lab); }
+  .pair-card.pair-now {
+    box-shadow: 0 0 0 2px var(--highlight-now);
+    background: rgba(240,165,0,.1);
+    animation: nowPulse 2s infinite;
+  }
+  @keyframes nowPulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--highlight-now), 0 0 10px rgba(240,165,0,.3); }
+    50% { box-shadow: 0 0 0 3px var(--highlight-now), 0 0 18px rgba(240,165,0,.55); }
+  }
+  .pair-card.pair-next {
+    box-shadow: 0 0 0 2px var(--highlight-next);
+    background: rgba(90,155,212,.08);
+  }
+  .pair-subject { font-weight: 700; color: var(--text); font-size: .86rem; line-height: 1.3; }
+  .pair-meta { font-size: .74rem; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .room-badge {
+    display: inline-block; background: rgba(30, 77, 123, .12);
+    color: var(--primary-2); padding: 1px 7px; border-radius: 5px;
+    font-weight: 700; font-size: .72rem;
+  }
+  body.dark .room-badge { background: rgba(122, 179, 232, .18); }
+  .type-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
+    font-size: .66rem; font-weight: 700; text-transform: uppercase;
+  }
+  .type-lecture { background: rgba(30,77,123,.12); color: var(--lecture); }
+  .type-practice { background: rgba(30,142,90,.14); color: var(--practice); }
+  .type-lab { background: rgba(142,68,173,.14); color: var(--lab); }
+  .pair-time-badge { font-size: .68rem; color: var(--muted); font-weight: 600; }
+
+  .ann-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .ann-item:last-child { border-bottom: none; }
+  .ann-date { min-width: 86px; font-size: .74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; padding-top: 2px; }
+  .ann-body .title { font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+  .ann-body .text { font-size: .9rem; }
+  .group-tag {
+    display: inline-block; font-size: .7rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--muted); margin-left: 6px;
+  }
+
+  details { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  details:last-child { border-bottom: none; }
+  summary {
+    font-weight: 600; cursor: pointer; color: var(--primary);
+    list-style: none; display: flex; justify-content: space-between; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.15rem; color: var(--accent); font-weight: 700; transition: transform .2s; }
+  details[open] summary::after { content: '−'; }
+  details p { margin-top: 7px; font-size: .9rem; color: var(--muted); }
+
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .contact-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px; transition: .2s; }
+  .contact-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .contact-card .label { font-size: .72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .contact-card .val { font-weight: 600; margin-top: 3px; font-size: .9rem; }
+
+  footer {
+    text-align: center; padding: 22px 0; font-size: .8rem; color: var(--muted);
+    background: var(--surface); border-top: 1px solid var(--border); position: relative; z-index: 2;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(8, 14, 24, .68);
+    display: none; align-items: center; justify-content: center; z-index: 200;
+    padding: 18px; backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; animation: overlayIn .2s ease; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box {
+    background: var(--surface); color: var(--text); border-radius: var(--radius);
+    padding: 22px; width: 100%; max-width: 900px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35); border: 1px solid var(--border);
+    animation: modalIn .25s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .modal-box.small { max-width: 360px; }
+  .modal-box h3 { color: var(--primary); margin-bottom: 14px; font-size: 1.1rem; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: .76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface-2); color: var(--text);
+    font-size: .88rem; font-family: inherit;
+  }
+  .field textarea { min-height: 64px; resize: vertical; }
+  .btn {
+    padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+    font-weight: 700; font-size: .85rem; transition: .2s;
+    background: var(--primary-2); color: #fff;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: var(--danger); }
+  .btn.small { padding: 4px 9px; font-size: .76rem; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .profile-head {
+    display: flex; align-items: center; gap: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .avatar {
+    width: 50px; height: 50px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-2), var(--accent-2));
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.1rem;
+  }
+  .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
+  .stat-box .num { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+  .stat-box .cap { font-size: .68rem; color: var(--muted); text-transform: uppercase; }
+
+  .admin-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .admin-tab {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 600;
+    font-size: .8rem; cursor: pointer; transition: .2s;
+  }
+  .admin-tab:hover { border-color: var(--primary-2); }
+  .admin-tab.active { background: var(--primary-2); color: #fff; border-color: transparent; }
+  .admin-pane { display: none; }
+  .admin-pane.active { display: block; animation: fadeUp .2s ease; }
+  .admin-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 9px; background: var(--surface-2); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 700px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } .profile-stats { grid-template-columns: 1fr; } }
+
+  #toastBox { position: fixed; bottom: 18px; right: 18px; z-index: 400; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--primary); color: #fff; padding: 9px 15px; border-radius: 9px;
+    font-size: .85rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+    animation: slideIn .25s ease;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  @media (max-width: 680px) {
+    .brand-title { font-size: .98rem; }
+    .search-box { min-width: 100%; margin-left: 0; }
+    .day-btn { padding: 6px 9px; font-size: .76rem; min-width: 34px; }
+    .sgtu-svg { width: 96px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="snowLayer"></div>
+
+<header class="topbar">
+  <div class="container">
+    <div class="brand" id="secretAdminTrigger" title="">
+      <div class="logo-wrap">
+        <svg class="sgtu-svg" viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 8 25 C 8 8, 26 8, 45 8 L 105 8 L 100 24 L 45 24 C 32 24, 26 26, 26 38 L 26 56 C 26 68, 32 70, 45 70 L 100 70 L 105 86 L 45 86 C 26 86, 8 86, 8 69 Z" fill="#1b5e9e"/>
+          <text x="108" y="42" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" fill="#1b5e9e" letter-spacing="1">ГТУ</text>
+          <polygon points="92,48 122,48 108,86 78,86" fill="#ffffff" stroke="#1b5e9e" stroke-width="2.5"/>
+          <polygon points="128,48 158,48 144,86 114,86" fill="#1b5e9e"/>
+          <polygon points="164,48 194,48 180,86 150,86" fill="#d62828"/>
+          <text x="120" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="15" fill="#1b5e9e">в г. Петровске</text>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Петровский филиал СГТУ</div>
+        <div class="brand-sub">Студенческий портал расписания и объявлений</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn">🌙 Тема</button>
+      <button class="icon-btn" id="snowBtn">❄️ Снег</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-wrap">
+  <div class="container">
+    <a href="#schedule" class="nav-link">Расписание</a>
+    <a href="#announcements" class="nav-link">Объявления</a>
+    <a href="#faq" class="nav-link">Вопросы</a>
+    <a href="#contacts" class="nav-link">Контакты</a>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="globalSearch" placeholder="Поиск по порталу...">
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="section-card" id="schedule">
+    <div class="section-head">
+      <h2>Расписание занятий</h2>
+      <span class="status-pill" id="liveStatus">Проверка...</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="group-select-wrap">
+        <label for="groupSelect">Группа</label>
+        <select id="groupSelect" class="group-select"></select>
+      </div>
+      <div class="day-filter" id="dayFilter"></div>
+    </div>
+
+    <div class="schedule-scroll">
+      <div id="scheduleContainer"></div>
+    </div>
+  </section>
+
+  <section class="section-card" id="announcements">
+    <div class="section-head"><h2>Объявления</h2></div>
+    <div id="announcementsList"></div>
+  </section>
+
+  <section class="section-card" id="faq">
+    <div class="section-head"><h2>Частые вопросы</h2></div>
+    <div id="faqList"></div>
+  </section>
+
+  <section class="section-card" id="contacts">
+    <div class="section-head"><h2>Контакты</h2></div>
+    <div class="contact-grid" id="contactsGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>© 2026 Петровский филиал СГТУ имени Гагарина Ю.А. · Проект студента Барьмаева А.В.</p>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="loginOverlay">
+  <div class="modal-box small">
+    <h3>🔒 Вход в систему управления</h3>
+    <div class="field"><label>Логин</label><input type="text" id="loginUser" placeholder="admin" autocomplete="off"></div>
+    <div class="field"><label>Пароль</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+    <div class="btn-row">
+      <button class="btn" id="loginSubmit">Войти</button>
+      <button class="btn secondary" id="loginCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adminOverlay">
+  <div class="modal-box">
+    <div class="profile-head">
+      <div class="avatar">АБ</div>
+      <div>
+        <div style="font-weight:800;">Барьмаев Артём Викторович</div>
+        <div style="font-size:.78rem; color:var(--muted);">Администратор портала · Петровский филиал СГТУ</div>
+      </div>
+      <button class="btn secondary" style="margin-left:auto;" id="adminClose">Закрыть</button>
+    </div>
+
+    <div class="profile-stats">
+      <div class="stat-box"><div class="num" id="statVisits">0</div><div class="cap">Посещений</div></div>
+      <div class="stat-box"><div class="num" id="statEdits">0</div><div class="cap">Правок</div></div>
+      <div class="stat-box"><div class="num" id="statLast">—</div><div class="cap">Последний вход</div></div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-pane="paneSchedule">Расписание по группам</button>
+      <button class="admin-tab" data-pane="paneAnn">Объявления</button>
+      <button class="admin-tab" data-pane="paneFaq">Вопросы</button>
+      <button class="admin-tab" data-pane="paneContacts">Контакты</button>
+      <button class="admin-tab" data-pane="paneBackup">Экспорт / Импорт</button>
+    </div>
+
+    <div class="admin-pane active" id="paneSchedule">
+      <div class="field" style="max-width:280px;">
+        <label>Редактируемая группа</label>
+        <select id="adminGroupSelect"></select>
+      </div>
+      <div id="adminScheduleList"></div>
+      <button class="btn" id="btnAddPair">+ Добавить пару для этой группы</button>
+    </div>
+
+    <div class="admin-pane" id="paneAnn">
+      <div id="adminAnnList"></div>
+      <button class="btn" id="btnAddAnn">+ Добавить объявление</button>
+    </div>
+
+    <div class="admin-pane" id="paneFaq">
+      <div id="adminFaqList"></div>
+      <button class="btn" id="btnAddFaq">+ Добавить вопрос</button>
+    </div>
+
+    <div class="admin-pane" id="paneContacts">
+      <div class="field">
+        <label>Контакты (каждая строка — «Название: значение»)</label>
+        <textarea id="adminContactsInput" style="min-height:150px;"></textarea>
+      </div>
+    </div>
+
+    <div class="admin-pane" id="paneBackup">
+      <div class="field">
+        <label>JSON всех данных</label>
+        <textarea id="backupArea" style="min-height:170px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnExport">Скопировать JSON</button>
+        <button class="btn secondary" id="btnImport">Загрузить из текста</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+      <button class="btn" id="btnSaveAll">💾 Сохранить изменения</button>
+      <button class="btn danger" id="btnResetAll">Сбросить к исходным</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<!-- === Firebase SDK === -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB3eJS67_xdYkFTEXWDYsUNd4Qw-jo11sw",
+  authDomain: "petrovsk-sgtu.firebaseapp.com",
+  databaseURL: "https://petrovsk-sgtu-default-rtdb.firebaseio.com",
+  projectId: "petrovsk-sgtu",
+  storageBucket: "petrovsk-sgtu.firebasestorage.app",
+  messagingSenderId: "232133986121",
+  appId: "1:232133986121:web:07247357a67af8063f3c98",
+  measurementId: "G-74VF8NSF4V"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window.firebaseReady = true;
+
+window.saveToCloud = function(dataObject) {
+  try {
+    set(ref(db, 'portal/data'), dataObject)
+      .then(() => console.log('✅ Данные отправлены в Firebase'))
+      .catch(e => console.error('❌ Ошибка сохранения:', e));
+  } catch (e) {
+    console.error('❌ Ошибка вызова saveToCloud:', e);
+  }
+};
+
+window.loadFromCloud = function(callback) {
+  try {
+    onValue(ref(db, 'portal/data'), (snapshot) => {
+      const val = snapshot.val();
+      if (val) callback(val);
+    });
+  } catch (e) {
+    console.error('❌ Ошибка загрузки из Firebase:', e);
+  }
+};
+</script>
+
+<script>
+/* =========================================================
+   Модуль 1: Данные
+   ========================================================= */
+const GROUPS = ['1АДТ','1РПО','1ЗМУ/МХРТ','1ЭСН','1ТМС','2ИСП','2МХРТ','2ТМС','4АДТ','4ИСП'];
+const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const DAY_SHORT = {
+  'Понедельник': 'Пн',
+  'Вторник': 'Вт',
+  'Среда': 'Ср',
+  'Четверг': 'Чт',
+  'Пятница': 'Пт',
+  'Суббота': 'Сб'
+};
+
+const STORAGE_KEY = 'pf_portal_v4';
+
+function makeDefaultData() {
+  const scheduleByGroup = {};
+  GROUPS.forEach((g, idx) => {
+    scheduleByGroup[g] = [
+      { day: 'Понедельник', start: '09:00', end: '10:30', subject: idx % 2 === 0 ? 'Основы программирования' : 'Математика', room: '201', type: 'lecture' },
+      { day: 'Вторник', start: '10:45', end: '12:15', subject: 'Базы данных', room: '305', type: 'practice' },
+      { day: 'Среда', start: '09:00', end: '10:30', subject: 'Веб-разработка', room: '401', type: 'lab' },
+      { day: 'Четверг', start: '13:00', end: '14:30', subject: 'Алгоритмы и структуры данных', room: '201', type: 'lecture' },
+      { day: 'Пятница', start: '09:00', end: '10:30', subject: 'Практика по программированию', room: '401', type: 'practice' }
+    ];
+  });
+
+  return {
+    scheduleByGroup,
+    announcements: [
+      { date: '15 января 2026', title: 'Начало нового семестра', text: 'Занятия начинаются 25 января. Проверьте расписание своей группы.', group: 'Все' },
+      { date: '10 января 2026', title: 'Стипендия за декабрь', text: 'Выплата произведена до 20 января. Вопросы — в деканат (каб. 105).', group: 'Все' },
+      { date: '5 января 2026', title: 'Практика для 4 курса', text: 'Список мест и формы заявлений доступны в разделе «Частые вопросы».', group: '4ИСП' }
+    ],
+    faq: [
+      { q: 'Где получить справку об обучении?', a: 'Обратитесь в деканат (кабинет 105) с паспортом. Срок изготовления — 1–2 рабочих дня.' },
+      { q: 'Как оформить стипендию?', a: 'Назначается автоматически студентам бюджетной формы после сдачи сессии без троек. Социальная — по справке в деканат.' },
+      { q: 'Где найти расписание сессии?', a: 'Публикуется на официальном сайте и на портале за 2 недели до начала сессии.' },
+      { q: 'Как записаться на практику?', a: 'Список мест и форма заявления — в деканате. Подача до 1 февраля.' }
+    ],
+    contacts: [
+      'Адрес: Саратовская обл., г. Петровск, ул. Гоголя, 49',
+      'Деканат: каб. 105, тел. +7 (8452) 00-00-00',
+      'Учебная часть: каб. 102, тел. +7 (8452) 00-00-01',
+      'Общежитие: комендант, тел. +7 (8452) 00-00-02'
+    ],
+    settings: { theme: 'light', snow: true },
+    stats: { visits: 0, edits: 0, lastLogin: '—' }
+  };
+}
+
+let data;
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  data = raw ? JSON.parse(raw) : makeDefaultData();
+  if (!data.scheduleByGroup) data = makeDefaultData();
+} catch { data = makeDefaultData(); }
+
+GROUPS.forEach(g => { if (!Array.isArray(data.scheduleByGroup[g])) data.scheduleByGroup[g] = []; });
+
+let activeGroup = localStorage.getItem('pf_active_group') || GROUPS[0];
+if (!GROUPS.includes(activeGroup)) activeGroup = GROUPS[0];
+let activeDay = 'all';
+
+function saveAll() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem('pf_active_group', activeGroup);
+  if (window.saveToCloud) window.saveToCloud(data);
+}
+
+/* =========================================================
+   Модуль 2: Тосты
+   ========================================================= */
+function toast(msg, type = '') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.3s'; setTimeout(() => el.remove(), 320); }, 2500);
+}
+
+/* =========================================================
+   Модуль 3: Публичная часть
+   ========================================================= */
+function renderGroupSelect() {
+  const sel = document.getElementById('groupSelect');
+  sel.innerHTML = GROUPS.map(g => `<option value="${g}" ${g === activeGroup ? 'selected' : ''}>${g}</option>`).join('');
+}
+function getTodayName() {
+  const names = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+  return names[new Date().getDay()];
+}
+function renderDayFilter() {
+  const container = document.getElementById('dayFilter');
+  const today = getTodayName();
+  const opts = ['all', 'today', ...DAYS];
+  container.innerHTML = opts.map(d => {
+    let label;
+    if (d === 'all') label = 'Вся неделя';
+    else if (d === 'today') label = 'Сегодня';
+    else label = DAY_SHORT[d];
+
+    let cls = 'day-btn';
+    if (activeDay === d) cls += ' active';
+    if (d === today) cls += ' today-mark';
+    return `<button class="${cls}" data-day="${d}">${label}</button>`;
+  }).join('');
+  container.querySelectorAll('.day-btn').forEach(btn => {
+    btn.addEventListener('click', () => { activeDay = btn.dataset.day; renderDayFilter(); renderSchedule(); });
+  });
+}
+
+function renderSchedule() {
+  const container = document.getElementById('scheduleContainer');
+  const pairs = data.scheduleByGroup[activeGroup] || [];
+  const todayName = getTodayName();
+
+  let daysToShow = DAYS;
+  if (activeDay === 'today') daysToShow = DAYS.includes(todayName) ? [todayName] : [];
+  else if (activeDay !== 'all') daysToShow = [activeDay];
+
+  if (!daysToShow.length) {
+    container.innerHTML = '<p style="padding:20px; text-align:center; color:var(--muted);">Сегодня занятий нет</p>';
+    return;
+  }
+
+  const slotMap = new Map();
+  pairs.forEach(p => {
+    if (!daysToShow.includes(p.day)) return;
+    const key = p.start + '–' + p.end;
+    if (!slotMap.has(key)) slotMap.set(key, { start: p.start, end: p.end });
+  });
+  const slots = [...slotMap.values()].sort((a, b) => a.start.localeCompare(b.start));
+
+  if (!slots.length) {
+    container.innerHTML = '<p style="padding:20px; text-align:center; color:var(--muted);">На выбранные дни пар нет</p>';
+    return;
+  }
+
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const todayPairs = pairs.filter(p => p.day === todayName).sort((a, b) => a.start.localeCompare(b.start));
+  let currentKey = null, nextKey = null;
+  for (const p of todayPairs) {
+    const s = timeToMins(p.start), e = timeToMins(p.end);
+    if (nowMins >= s && nowMins <= e) { currentKey = p.day + '|' + p.start + '–' + p.end; break; }
+  }
+  if (!currentKey) {
+    for (const p of todayPairs) {
+      if (timeToMins(p.start) > nowMins) { nextKey = p.day + '|' + p.start + '–' + p.end; break; }
+    }
+  }
+
+  let html = '<table class="schedule-grid"><thead><tr><th>Пара</th>';
+  daysToShow.forEach(d => {
+    const cls = d === todayName ? ' class="today-col"' : '';
+    html += `<th${cls}>${d}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  slots.forEach(slot => {
+    html += `<tr><td class="time-cell">${slot.start}<br>${slot.end}</td>`;
+    daysToShow.forEach(d => {
+      const cellPairs = pairs.filter(p => p.day === d && p.start === slot.start && p.end === slot.end);
+      if (!cellPairs.length) { html += '<td></td>'; return; }
+      html += '<td>';
+      cellPairs.forEach(p => {
+        const typeClass = p.type === 'practice' ? 'practice' : p.type === 'lab' ? 'lab' : '';
+        const typeLabel = p.type === 'practice' ? 'Практика' : p.type === 'lab' ? 'Лаб.' : 'Лекция';
+        const key = p.day + '|' + p.start + '–' + p.end;
+        let extra = '';
+        if (key === currentKey) extra = ' pair-now';
+        else if (key === nextKey) extra = ' pair-next';
+        html += `
+          <div class="pair-card ${typeClass}${extra}">
+            <div class="pair-subject">${p.subject}</div>
+            <div class="pair-meta">
+              <span class="room-badge">ауд. ${p.room}</span>
+              <span class="type-badge type-${p.type}">${typeLabel}</span>
+              <span class="pair-time-badge">${p.start}–${p.end}</span>
+            </div>
+          </div>`;
+      });
+      html += '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function timeToMins(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function updateLiveStatus() {
+  const pill = document.getElementById('liveStatus');
+  const today = getTodayName();
+  const pairsToday = (data.scheduleByGroup[activeGroup] || []).filter(p => p.day === today);
+  if (!pairsToday.length) {
+    pill.textContent = `Группа ${activeGroup}: сегодня пар нет`;
+    pill.classList.remove('live');
+    return;
+  }
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  let live = false;
+  pairsToday.forEach(p => {
+    const s = timeToMins(p.start), e = timeToMins(p.end);
+    if (mins >= s && mins <= e) live = true;
+  });
+  pill.textContent = live ? `Сейчас идёт пара (${activeGroup})` : `Сегодня пар: ${pairsToday.length} (${activeGroup})`;
+  pill.classList.toggle('live', live);
+}
+
+function renderAnnouncements() {
+  const el = document.getElementById('announcementsList');
+  const list = data.announcements;
+  if (!list.length) { el.innerHTML = '<p style="color:var(--muted);">Объявлений пока нет</p>'; return; }
+  el.innerHTML = list.map(a => `
+    <div class="ann-item">
+      <div class="ann-date">${a.date}</div>
+      <div class="ann-body">
+        <div class="title">${a.title} ${a.group && a.group !== 'Все' ? `<span class="group-tag">${a.group}</span>` : ''}</div>
+        <div class="text">${a.text}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderFaq() {
+  document.getElementById('faqList').innerHTML = data.faq.map(f => `
+    <details><summary>${f.q}</summary><p>${f.a}</p></details>
+  `).join('');
+}
+
+function renderContacts() {
+  document.getElementById('contactsGrid').innerHTML = data.contacts.map(line => {
+    const i = line.indexOf(':');
+    const label = i > -1 ? line.slice(0, i) : 'Контакты';
+    const val = i > -1 ? line.slice(i + 1).trim() : line;
+    return `<div class="contact-card"><div class="label">${label}</div><div class="val">${val}</div></div>`;
+  }).join('');
+}
+
+/* =========================================================
+   Модуль 4: Снег и тема
+   ========================================================= */
+function applySettings() {
+  document.body.classList.toggle('dark', data.settings.theme === 'dark');
+  renderSnow();
+}
+function renderSnow() {
+  const layer = document.getElementById('snowLayer');
+  layer.innerHTML = '';
+  if (!data.settings.snow) return;
+  for (let i = 0; i < 42; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = ['❄','❅','❆','•'][Math.floor(Math.random()*4)];
+    f.style.left = Math.random()*100 + 'vw';
+    f.style.fontSize = (0.55 + Math.random()*1.05) + 'em';
+    f.style.animationDuration = (6 + Math.random()*10) + 's';
+    f.style.animationDelay = (-Math.random()*10) + 's';
+    f.style.opacity = 0.22 + Math.random()*0.48;
+    layer.appendChild(f);
+  }
+}
+
+/* =========================================================
+   Модуль 5: Поиск
+   ========================================================= */
+function initSearch() {
+  document.getElementById('globalSearch').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.section-card').forEach(sec => {
+      const txt = sec.innerText.toLowerCase();
+      sec.style.display = (!q || txt.includes(q)) ? '' : 'none';
+    });
+  });
+}
+
+/* =========================================================
+   Модуль 6: Админка
+   ========================================================= */
+const ADMIN = { login: 'admin', password: 'admin123' };
+let adminGroup = activeGroup;
+
+function initSecretAdmin() {
+  document.getElementById('secretAdminTrigger').addEventListener('dblclick', openLogin);
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') { e.preventDefault(); openLogin(); }
+  });
+}
+function openLogin() {
+  document.getElementById('loginOverlay').classList.add('open');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+function closeLogin() { document.getElementById('loginOverlay').classList.remove('open'); }
+function tryLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === ADMIN.login && p === ADMIN.password) {
+    closeLogin();
+    const now = new Date();
+    data.stats.lastLogin = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+    saveAll();
+    openAdmin();
+  } else { toast('Неверный логин или пароль', 'error'); }
+}
+
+function openAdmin() {
+  document.getElementById('adminOverlay').classList.add('open');
+  document.getElementById('statVisits').textContent = data.stats.visits;
+  document.getElementById('statEdits').textContent = data.stats.edits;
+  document.getElementById('statLast').textContent = data.stats.lastLogin;
+
+  const adminSel = document.getElementById('adminGroupSelect');
+  adminSel.innerHTML = GROUPS.map(g => `<option value="${g}" ${g === adminGroup ? 'selected' : ''}>${g}</option>`).join('');
+
+  renderAdminSchedule();
+  renderAdminAnnouncements();
+  renderAdminFaq();
+  document.getElementById('adminContactsInput').value = data.contacts.join('\n');
+}
+function closeAdmin() { document.getElementById('adminOverlay').classList.remove('open'); }
+
+function renderAdminSchedule() {
+  const box = document.getElementById('adminScheduleList');
+  const pairs = data.scheduleByGroup[adminGroup] || [];
+  if (!pairs.length) {
+    box.innerHTML = '<p style="color:var(--muted); margin-bottom:10px;">Для этой группы расписание пусто</p>';
+    return;
+  }
+  box.innerHTML = pairs.map((p, i) => `
+    <div class="admin-item">
+      <div class="grid-4">
+        <div class="field"><label>День</label>
+          <select data-t="sched" data-i="${i}" data-f="day">
+            ${DAYS.map(d => `<option ${d === p.day ? 'selected' : ''}>${d}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Начало</label><input type="time" data-t="sched" data-i="${i}" data-f="start" value="${p.start}"></div>
+        <div class="field"><label>Конец</label><input type="time" data-t="sched" data-i="${i}" data-f="end" value="${p.end}"></div>
+        <div class="field"><label>Тип</label>
+          <select data-t="sched" data-i="${i}" data-f="type">
+            <option value="lecture" ${p.type === 'lecture' ? 'selected' : ''}>Лекция</option>
+            <option value="practice" ${p.type === 'practice' ? 'selected' : ''}>Практика</option>
+            <option value="lab" ${p.type === 'lab' ? 'selected' : ''}>Лабораторная</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div class="field"><label>Дисциплина</label><input data-t="sched" data-i="${i}" data-f="subject" value="${p.subject}"></div>
+        <div class="field"><label>Аудитория</label><input data-t="sched" data-i="${i}" data-f="room" value="${p.room}"></div>
+      </div>
+      <button class="btn danger small" data-remove-sched="${i}">Удалить</button>
+    </div>
+  `).join('');
+  box.querySelectorAll('[data-remove-sched]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectAdminInputs();
+      data.scheduleByGroup[adminGroup].splice(+btn.dataset.removeSched, 1);
+      renderAdminSchedule();
+    });
+  });
+}
+
+function renderAdminAnnouncements() {
+  const box = document.getElementById('adminAnnList');
+  box.innerHTML = data.announcements.map((a, i) => `
+    <div class="admin-item">
+      <div class="grid-3">
+        <div class="field"><label>Дата</label><input data-t="ann" data-i="${i}" data-f="date" value="${a.date}"></div>
+        <div class="field"><label>Заголовок</label><input data-t="ann" data-i="${i}" data-f="title" value="${a.title}"></div>
+        <div class="field"><label>Группа</label>
+          <select data-t="ann" data-i="${i}" data-f="group">
+            <option value="Все" ${a.group === 'Все' ? 'selected' : ''}>Все</option>
+            ${GROUPS.map(g => `<option ${a.group === g ? 'selected' : ''}>${g}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Текст</label><textarea data-t="ann" data-i="${i}" data-f="text">${a.text}</textarea></div>
+      <button class="btn danger small" data-remove-ann="${i}">Удалить</button>
+    </div>
+  `).join('');
+  box.querySelectorAll('[data-remove-ann]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectAdminInputs();
+      data.announcements.splice(+btn.dataset.removeAnn, 1);
+      renderAdminAnnouncements();
+    });
+  });
+}
+
+function renderAdminFaq() {
+  const box = document.getElementById('adminFaqList');
+  box.innerHTML = data.faq.map((f, i) => `
+    <div class="admin-item">
+      <div class="field"><label>Вопрос</label><input data-t="faq" data-i="${i}" data-f="q" value="${f.q}"></div>
+      <div class="field"><label>Ответ</label><textarea data-t="faq" data-i="${i}" data-f="a">${f.a}</textarea></div>
+      <button class="btn danger small" data-remove-faq="${i}">Удалить</button>
+    </div>
+  `).join('');
+  box.querySelectorAll('[data-remove-faq]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectAdminInputs();
+      data.faq.splice(+btn.dataset.removeFaq, 1);
+      renderAdminFaq();
+    });
+  });
+}
+
+function collectAdminInputs() {
+  document.querySelectorAll('#adminOverlay [data-t]').forEach(inp => {
+    const type = inp.dataset.t, idx = +inp.dataset.i, field = inp.dataset.f;
+    if (type === 'sched' && data.scheduleByGroup[adminGroup][idx]) {
+      data.scheduleByGroup[adminGroup][idx][field] = inp.value;
+    }
+    if (type === 'ann' && data.announcements[idx]) data.announcements[idx][field] = inp.value;
+    if (type === 'faq' && data.faq[idx]) data.faq[idx][field] = inp.value;
+  });
+  data.contacts = document.getElementById('adminContactsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+}
+
+/* =========================================================
+   Модуль 7: Инициализация
+   ========================================================= */
+function initUI() {
+  applySettings();
+  renderGroupSelect();
+  renderDayFilter();
+  renderSchedule();
+  renderAnnouncements();
+  renderFaq();
+  renderContacts();
+  updateLiveStatus();
+}
+
+function init() {
+  data.stats.visits += 1;
+  saveAll();
+
+  initUI();
+  setInterval(updateLiveStatus, 60000);
+  initSearch();
+  initSecretAdmin();
+
+  // Загружаем данные из Firebase при старте
+  if (window.loadFromCloud) {
+    window.loadFromCloud((cloudData) => {
+      if (cloudData && cloudData.scheduleByGroup) {
+        data = cloudData;
+        // сохраняем в localStorage как кэш
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        initUI();
+        if (document.getElementById('adminOverlay').classList.contains('open')) {
+          renderAdminSchedule(); renderAdminAnnouncements(); renderAdminFaq();
+          document.getElementById('adminContactsInput').value = data.contacts.join('\n');
+        }
+      }
+    });
+  }
+
+  document.getElementById('groupSelect').addEventListener('change', e => {
+    activeGroup = e.target.value;
+    localStorage.setItem('pf_active_group', activeGroup);
+    renderSchedule();
+    updateLiveStatus();
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark';
+    saveAll(); applySettings();
+  });
+  document.getElementById('snowBtn').addEventListener('click', () => {
+    data.settings.snow = !data.settings.snow;
+    saveAll(); applySettings();
+  });
+
+  document.getElementById('loginSubmit').addEventListener('click', tryLogin);
+  document.getElementById('loginCancel').addEventListener('click', closeLogin);
+  document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+  document.getElementById('adminClose').addEventListener('click', closeAdmin);
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.admin-pane').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.pane).classList.add('active');
+      if (tab.dataset.pane === 'paneBackup') {
+        document.getElementById('backupArea').value = JSON.stringify({
+          scheduleByGroup: data.scheduleByGroup,
+          announcements: data.announcements,
+          faq: data.faq,
+          contacts: data.contacts
+        }, null, 2);
+      }
+    });
+  });
+
+  document.getElementById('adminGroupSelect').addEventListener('change', e => {
+    collectAdminInputs();
+    adminGroup = e.target.value;
+    renderAdminSchedule();
+  });
+
+  document.getElementById('btnAddPair').addEventListener('click', () => {
+    collectAdminInputs();
+    data.scheduleByGroup[adminGroup].push({ day: 'Понедельник', start: '09:00', end: '10:30', subject: 'Новая дисциплина', room: '101', type: 'lecture' });
+    renderAdminSchedule();
+  });
+  document.getElementById('btnAddAnn').addEventListener('click', () => {
+    collectAdminInputs();
+    data.announcements.unshift({ date: 'Дата', title: 'Заголовок', text: 'Текст', group: 'Все' });
+    renderAdminAnnouncements();
+  });
+  document.getElementById('btnAddFaq').addEventListener('click', () => {
+    collectAdminInputs();
+    data.faq.push({ q: 'Новый вопрос', a: 'Ответ' });
+    renderAdminFaq();
+  });
+
+  document.getElementById('btnSaveAll').addEventListener('click', () => {
+    collectAdminInputs();
+    data.stats.edits += 1;
+    saveAll();
+    initUI();
+    document.getElementById('statEdits').textContent = data.stats.edits;
+    toast('Изменения сохранены и отправлены в облако', 'success');
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (!confirm('Сбросить все данные к исходным?')) return;
+    data = makeDefaultData();
+    saveAll();
+    renderAdminSchedule(); renderAdminAnnouncements(); renderAdminFaq();
+    document.getElementById('adminContactsInput').value = data.contacts.join('\n');
+    initUI();
+    toast('Данные сброшены', '');
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const area = document.getElementById('backupArea');
+    area.select();
+    navigator.clipboard.writeText(area.value).then(() => toast('JSON скопирован', 'success'));
+  });
+
+  document.getElementById('btnImport').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('backupArea').value);
+      if (parsed.scheduleByGroup) data.scheduleByGroup = parsed.scheduleByGroup;
+      if (parsed.announcements) data.announcements = parsed.announcements;
+      if (parsed.faq) data.faq = parsed.faq;
+      if (parsed.contacts) data.contacts = parsed.contacts;
+      saveAll();
+      renderAdminSchedule(); renderAdminAnnouncements(); renderAdminFaq();
+      document.getElementById('adminContactsInput').value = data.contacts.join('\n');
+      initUI();
+      toast('Данные загружены', 'success');
+    } catch { toast('Ошибка в JSON', 'error'); }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
